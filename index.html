@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Dialer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1d2026;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaed;
+    --text2: #8a8f9a;
+    --text3: #555b66;
+    --green: #2ecc71;
+    --green-bg: rgba(46,204,113,0.1);
+    --green-border: rgba(46,204,113,0.25);
+    --orange: #f97316;
+    --orange-bg: rgba(249,115,22,0.1);
+    --orange-border: rgba(249,115,22,0.25);
+    --red: #e05252;
+    --red-bg: rgba(224,82,82,0.1);
+    --red-border: rgba(224,82,82,0.25);
+    --blue: #4f9cf9;
+    --blue-bg: rgba(79,156,249,0.1);
+    --blue-border: rgba(79,156,249,0.25);
+    --accent: #4f9cf9;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+  .layout { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
+
+  /* LEFT */
+  .left { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .left-header { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 28px; height: 28px; background: var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo-icon svg { width: 15px; height: 15px; fill: white; }
+  .logo-name { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; color: var(--text); }
+  .logo-sub { font-size: 11px; color: var(--text3); letter-spacing: 0.5px; text-transform: uppercase; font-weight: 500; }
+  .left-body { flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .field-label { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+  textarea { width: 100%; font-family: var(--mono); font-size: 12px; line-height: 1.6; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); padding: 10px 12px; resize: none; min-height: 220px; flex: 1; transition: border-color 0.15s; }
+  textarea:focus { outline: none; border-color: var(--border2); }
+  textarea::placeholder { color: var(--text3); }
+  .sep { height: 1px; background: var(--border); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; text-align: center; }
+  .stat-val { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; letter-spacing: -0.5px; }
+  .stat-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-top: 2px; }
+  .stat-val.green  { color: var(--green); }
+  .stat-val.orange { color: var(--orange); }
+  .stat-val.blue   { color: var(--blue); }
+  .left-actions { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border-radius: var(--radius-sm); font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; width: 100%; }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #6aabff; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--border2); color: var(--text); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+
+  /* RIGHT */
+  .right { background: var(--bg); padding: 24px 28px; }
+  .right-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; gap: 16px; }
+  .address-block { flex: 1; }
+  .address-label { font-size: 10px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text3); margin-bottom: 4px; }
+  .address-val { font-size: 18px; font-weight: 600; letter-spacing: -0.4px; color: var(--text); line-height: 1.3; }
+  .address-val.empty { font-size: 15px; color: var(--text3); font-weight: 400; }
+  .header-actions { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+  .icon-btn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); color: var(--text2); font-family: var(--font); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .icon-btn svg { width: 13px; height: 13px; }
+  .icon-btn:hover { border-color: var(--border2); color: var(--text); }
+  .icon-btn.success { color: var(--green); border-color: var(--green-border); background: var(--green-bg); }
+
+  /* CARDS */
+  .number-list { display: flex; flex-direction: column; gap: 8px; }
+  .num-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; transition: border-color 0.15s; }
+  .num-card:hover { border-color: var(--border2); }
+  .num-card.is-calling { border-color: var(--blue-border); background: rgba(79,156,249,0.04); }
+  .num-row { display: flex; align-items: center; gap: 10px; }
+  .num-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .num-dot.valid     { background: var(--green);  box-shadow: 0 0 6px var(--green); }
+  .num-dot.suspected { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+  .num-dot.invalid   { background: var(--red);    box-shadow: 0 0 6px var(--red); }
+  .num-display { font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--text); letter-spacing: 0.5px; flex: 1; }
+  .num-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; padding: 3px 8px; border-radius: 20px; }
+  .num-badge.valid     { background: var(--green-bg);  color: var(--green);  border: 1px solid var(--green-border); }
+  .num-badge.suspected { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
+  .num-badge.invalid   { background: var(--red-bg);    color: var(--red);    border: 1px solid var(--red-border); }
+  .num-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .call-btn { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-family: var(--font); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .call-btn svg { width: 12px; height: 12px; }
+  .call-btn:hover { background: var(--accent); border-color: var(--accent); color: white; }
+  .call-btn.end-call { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+  .call-btn.end-call:hover { background: var(--red); border-color: var(--red); color: white; }
+  .wa-btn { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--text3); cursor: pointer; transition: all 0.15s; text-decoration: none; }
+  .wa-btn:hover { background: rgba(37,211,102,0.1); border-color: rgba(37,211,102,0.3); color: #25d366; }
+  .copy-num-btn { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+  .copy-num-btn svg { width: 12px; height: 12px; }
+  .copy-num-btn:hover { background: var(--surface2); color: var(--text2); }
+
+  /* FEEDBACK */
+  .feedback-area { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .fb-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .fb-label { font-size: 11px; color: var(--text3); font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; flex-shrink: 0; }
+  .fb-opt { padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text2); font-family: var(--font); font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .fb-opt:hover { border-color: var(--border2); color: var(--text); }
+  .fb-opt.wrong.selected     { background: var(--red-bg);    border-color: var(--red-border);    color: var(--red);    font-weight: 600; }
+  .fb-opt.noservice.selected { background: var(--orange-bg); border-color: var(--orange-border); color: var(--orange); font-weight: 600; }
+  .fb-opt.nogood.selected    { background: var(--blue-bg);   border-color: var(--blue-border);   color: var(--blue);   font-weight: 600; }
+  .notes-row { display: flex; gap: 6px; margin-top: 10px; }
+  .notes-input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 12px; padding: 7px 10px; transition: border-color 0.15s; }
+  .notes-input:focus { outline: none; border-color: var(--border2); }
+  .notes-input::placeholder { color: var(--text3); }
+  .notes-save { padding: 7px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface2); color: var(--text2); font-family: var(--font); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .notes-save:hover { border-color: var(--border2); color: var(--text); }
+  .notes-save.saved { color: var(--green); border-color: var(--green-border); }
+  .outcome-pill { margin-top: 8px; font-size: 12px; color: var(--text2); font-style: italic; line-height: 1.4; }
+  .outcome-pill strong { color: var(--text); font-style: normal; font-weight: 500; }
+  .call-status-line { font-size: 11px; color: var(--blue); font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+  .call-status-line::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* EMPTY */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; gap: 12px; color: var(--text3); text-align: center; }
+  .empty-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .empty-icon svg { width: 22px; height: 22px; opacity: 0.4; }
+  .empty-title { font-size: 15px; font-weight: 500; color: var(--text2); }
+  .empty-sub { font-size: 13px; max-width: 260px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 12px 16px; font-size: 13px; color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 8px; transform: translateY(80px); opacity: 0; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); pointer-events: none; z-index: 999; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .toast-dot.green  { background: var(--green); }
+  .toast-dot.blue   { background: var(--blue); }
+  .toast-dot.orange { background: var(--orange); }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .left { position: static; height: auto; }
+    .right { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <div class="left">
+    <div class="left-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        </div>
+        <div>
+          <div class="logo-name">PropertyDialer</div>
+          <div class="logo-sub">Session workspace</div>
+        </div>
+      </div>
+    </div>
+    <div class="left-body">
+      <div style="display:flex;flex-direction:column;flex:1;gap:6px">
+        <div class="field-label">Paste Evernote notes</div>
+        <textarea id="noteInput" placeholder="Paste raw property notes here…"></textarea>
+      </div>
+      <div id="statsArea" style="display:none">
+        <div class="sep" style="margin-bottom:14px"></div>
+        <div class="field-label" style="margin-bottom:8px">Session</div>
+        <div class="stats">
+          <div class="stat"><div class="stat-val green" id="statValid">0</div><div class="stat-lbl">Valid</div></div>
+          <div class="stat"><div class="stat-val orange" id="statSuspected">0</div><div class="stat-lbl">Suspect</div></div>
+          <div class="stat"><div class="stat-val blue" id="statCalled">0</div><div class="stat-lbl">Called</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="left-actions">
+      <button class="btn btn-primary" onclick="handleExtract()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3L5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3z"/></svg>
+        Extract Numbers
+      </button>
+      <button class="btn btn-secondary" id="clearBtn" onclick="handleClear()" disabled>Clear session</button>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="right-header">
+      <div class="address-block">
+        <div class="address-label">Property</div>
+        <div class="address-val empty" id="addressDisplay">No property loaded</div>
+      </div>
+      <div class="header-actions" id="headerActions" style="display:none">
+        <button class="icon-btn" id="copyAllBtn" onclick="handleCopyAll()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          Copy to Evernote
+        </button>
+      </div>
+    </div>
+    <div id="resultsArea">
+      <div class="empty-state">
+        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+        <div class="empty-title">No numbers loaded</div>
+        <div class="empty-sub">Paste your Evernote property notes on the left and click Extract</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-dot" id="toastDot"></div><span id="toastMsg"></span></div>
+
+<script>
+const state = {
+  numbers: [],
+  address: null,
+  owner: null,
+  feedback: {},
+  noteInputs: {},
+  calling: null
+};
+
+// ── PARSE ──────────────────────────────────────────────────────────────────
+function parsePhones(text) {
+  const pattern = /(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{2,4}(?!\d)/g;
+  const seen = new Set();
+  const results = [];
+
+  for (const m of text.matchAll(pattern)) {
+    const raw = m[0];
+    const digits = raw.replace(/\D/g, '');
+    const core = digits.length === 11 && digits[0] === '1' ? digits.slice(1) : digits;
+    if (core.length < 7 || seen.has(core)) continue;
+    seen.add(core);
+
+    const area = parseInt(core.slice(0, 3));
+    const exch = parseInt(core.slice(3, 6));
+    const tollFree = [800,888,877,866,855,844,833,822];
+
+    let status = 'valid';
+    if (core.length !== 10)              status = 'invalid';
+    else if ('01'.includes(core[0]))     status = 'invalid';
+    else if (/^(\d)\1{9}$/.test(core))  status = 'invalid';
+    else if (core.slice(6) === '0000')   status = 'invalid';
+    else if (tollFree.includes(area) || exch === 555) status = 'suspected';
+
+    const formatted = core.length === 10
+      ? '(' + core.slice(0,3) + ') ' + core.slice(3,6) + '-' + core.slice(6)
+      : raw.trim();
+
+    results.push({ id: core, formatted, status, core });
+  }
+
+  const order = { valid: 0, suspected: 1, invalid: 2 };
+  results.sort((a, b) => order[a.status] - order[b.status]);
+  return results;
+}
+
+// ── EXTRACT INFO ───────────────────────────────────────────────────────────
+function extractInfo(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const stRx = /\b(St|Ave|Blvd|Rd|Dr|Ln|Ct|Pl|Way|Pkwy|Terr?|Trl|Cir|Hwy|Rte|Street|Avenue|Boulevard|Road|Drive|Lane|Court|Place|Terrace|Trail|Circle|Highway|Route|Parkway)\.?\b/i;
+  const adRx = /^\d+\s+\S.*?\b(?:St|Ave|Blvd|Rd|Dr|Ln|Ct|Pl|Way|Pkwy|Terr?|Trl|Cir|Hwy|Street|Avenue|Boulevard|Road|Drive|Lane|Court|Place|Terrace|Trail|Circle|Highway|Parkway)\b/i;
+
+  let address = null, owner = null;
+
+  for (const line of lines) {
+    if (!address && adRx.test(line) && stRx.test(line)) {
+      address = line.replace(/^[-\u2013\u2014*\u2022:]+\s*/, '').trim();
+      break;
+    }
+  }
+  if (!address) {
+    const m = text.match(/\d+\s+\w+(?:\s+\w+){0,3}\s+(?:St|Ave|Blvd|Rd|Dr|Ln|Ct|Pl|Way|Street|Avenue|Road|Drive|Lane|Court)\b[^\n]*/i);
+    if (m) address = m[0].trim();
+  }
+
+  const nameRx = /^[A-Z][a-zA-Z'\-]+(?:\s+[A-Z][a-zA-Z'\-]+){1,3}$/;
+  const skip   = /^(phones?|cell|mobile|work|home|alt|fax|notes?|address|owner|contact|property|tenant|info|details)$/i;
+  for (const line of lines.slice(0, 10)) {
+    if (!owner && nameRx.test(line) && !skip.test(line) && !/\d/.test(line) && line !== address) {
+      owner = line; break;
+    }
+  }
+
+  return { address, owner };
+}
+
+// ── CLIPBOARD ──────────────────────────────────────────────────────────────
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:2px;height:2px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+// ── HANDLERS ──────────────────────────────────────────────────────────────
+function handleExtract() {
+  const text = document.getElementById('noteInput').value.trim();
+  if (!text) { showToast('Paste some notes first', 'blue'); return; }
+  const numbers = parsePhones(text);
+  const { address, owner } = extractInfo(text);
+  state.numbers = numbers; state.address = address; state.owner = owner;
+  state.feedback = {}; state.noteInputs = {}; state.calling = null;
+  render();
+  showToast(numbers.length === 0 ? 'No numbers found' : 'Found ' + numbers.length + ' number' + (numbers.length > 1 ? 's' : ''), numbers.length === 0 ? 'orange' : 'green');
+}
+
+function handleClear() {
+  document.getElementById('noteInput').value = '';
+  state.numbers = []; state.address = null; state.owner = null;
+  state.feedback = {}; state.noteInputs = {}; state.calling = null;
+  render();
+}
+
+function handleCall(id) {
+  const n = state.numbers.find(x => x.id === id);
+  if (!n) return;
+  state.calling = id;
+  renderResults(); renderStats();
+  if (typeof RCAdapter !== 'undefined') {
+    RCAdapter.clickToCall('+1' + n.core, true);
+  } else {
+    window.postMessage({ type: 'rc-adapter-new-call', phoneNumber: '+1' + n.core, toCall: true }, '*');
+    window.location.href = 'tel:+1' + n.core;
+  }
+  showToast('Dialing ' + n.formatted, 'blue');
+}
+
+function endCall(id) {
+  state.calling = null;
+  if (!state.feedback[id]) state.feedback[id] = { outcome: null, note: '' };
+  renderResults(); renderStats();
+  showToast('Call ended — log your outcome below', 'blue');
+}
+
+function setOutcome(id, outcome) {
+  const inp = document.getElementById('noteInput_' + id);
+  if (inp) state.noteInputs[id] = inp.value;
+  if (!state.feedback[id]) state.feedback[id] = { outcome: null, note: state.noteInputs[id] || '' };
+  state.feedback[id].outcome = state.feedback[id].outcome === outcome ? null : outcome;
+  renderResults(); renderStats();
+}
+
+function setNoteInput(id, val) { state.noteInputs[id] = val; }
+
+function saveNote(id) {
+  const inp = document.getElementById('noteInput_' + id);
+  const val = inp ? inp.value : (state.noteInputs[id] || '');
+  if (!state.feedback[id]) state.feedback[id] = { outcome: null, note: '' };
+  state.feedback[id].note = val;
+  state.noteInputs[id] = val;
+  const btn = document.getElementById('saveBtn_' + id);
+  if (btn) { btn.classList.add('saved'); btn.textContent = 'Saved \u2713'; setTimeout(() => { if(btn){ btn.classList.remove('saved'); btn.textContent = 'Save'; }}, 1500); }
+  const n = state.numbers.find(x => x.id === id);
+  const fb = state.feedback[id];
+  const pill = document.getElementById('pill_' + id);
+  if (pill) {
+    if (fb && (fb.outcome || (fb.note && fb.note.trim()))) {
+      pill.style.display = '';
+      pill.innerHTML = '<strong>' + esc(n ? n.formatted : id) + '</strong>' + (fb.outcome ? ' \u2014 ' + esc(fb.outcome) : '') + (fb.note && fb.note.trim() ? ' \u00a0\u00b7\u00a0 ' + esc(fb.note.trim()) : '');
+    } else { pill.style.display = 'none'; }
+  }
+  renderStats();
+}
+
+function clearFeedback(id) {
+  delete state.feedback[id]; delete state.noteInputs[id];
+  if (state.calling === id) state.calling = null;
+  renderResults(); renderStats();
+}
+
+function copyNumber(num) { copyText(num); showToast('Copied ' + num, 'green'); }
+
+function handleCopyAll() {
+  const now = new Date().toLocaleString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
+  const L = [];
+  if (state.address) L.push(state.address);
+  if (state.owner)   L.push(state.owner);
+  L.push('');
+  L.push('Phones:');
+  state.numbers.forEach(n => {
+    const fb = state.feedback[n.id];
+    let line = n.formatted;
+    if (n.status === 'suspected') line += ' (suspected invalid)';
+    if (n.status === 'invalid')   line += ' (invalid)';
+    if (fb && fb.outcome)                  line += '  \u2014  ' + fb.outcome;
+    if (fb && fb.note && fb.note.trim())   line += '  |  ' + fb.note.trim();
+    L.push(line);
+  });
+  const logged = state.numbers.filter(n => { const fb = state.feedback[n.id]; return fb && (fb.outcome || (fb.note && fb.note.trim())); });
+  if (logged.length > 0) {
+    L.push(''); L.push('Call log:');
+    logged.forEach(n => {
+      const fb = state.feedback[n.id];
+      let e = n.formatted;
+      if (fb.outcome) e += ' \u2014 ' + fb.outcome;
+      if (fb.note && fb.note.trim()) e += ' | ' + fb.note.trim();
+      L.push(e);
+    });
+  }
+  L.push(''); L.push('Dialed ' + logged.length + ' of ' + state.numbers.length + ' numbers  \u00b7  ' + now);
+  copyText(L.join('\n'));
+  const btn = document.getElementById('copyAllBtn');
+  if (btn) {
+    btn.classList.add('success');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> Copied!';
+    showToast('Copied \u2014 paste into Evernote', 'green');
+    setTimeout(() => { btn.classList.remove('success'); btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg> Copy to Evernote'; }, 2500);
+  }
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function render() {
+  renderAddress(); renderResults(); renderStats();
+  const has = state.numbers.length > 0;
+  document.getElementById('clearBtn').disabled = !has;
+  document.getElementById('statsArea').style.display   = has ? 'block' : 'none';
+  document.getElementById('headerActions').style.display = has ? 'flex' : 'none';
+}
+
+function renderAddress() {
+  const el = document.getElementById('addressDisplay');
+  if (state.address) {
+    el.classList.remove('empty');
+    el.innerHTML = esc(state.address) + (state.owner ? '<div style="font-size:13px;font-weight:400;color:var(--text2);margin-top:3px">' + esc(state.owner) + '</div>' : '');
+  } else if (state.owner) {
+    el.classList.remove('empty');
+    el.innerHTML = esc(state.owner) + '<div style="font-size:12px;color:var(--text3);margin-top:3px">Address not detected</div>';
+  } else if (state.numbers.length > 0) {
+    el.textContent = 'Address not detected'; el.classList.add('empty');
+  } else {
+    el.textContent = 'No property loaded'; el.classList.add('empty');
+  }
+}
+
+function renderStats() {
+  document.getElementById('statValid').textContent     = state.numbers.filter(n => n.status === 'valid').length;
+  document.getElementById('statSuspected').textContent = state.numbers.filter(n => n.status === 'suspected').length;
+  document.getElementById('statCalled').textContent    = Object.keys(state.feedback).length;
+}
+
+function renderResults() {
+  const area = document.getElementById('resultsArea');
+  if (state.numbers.length === 0) {
+    area.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div><div class="empty-title">No numbers loaded</div><div class="empty-sub">Paste your Evernote property notes on the left and click Extract</div></div>';
+    return;
+  }
+
+  const OC = { 'Wrong Number': 'wrong', 'Not in Service': 'noservice', 'No Good': 'nogood' };
+  const BL = { valid: 'Valid', suspected: 'Suspected', invalid: 'Invalid' };
+
+  const PH = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
+  const EN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.84-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 010 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.66c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>';
+  const CP = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+  const WA = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+
+  area.innerHTML = '<div class="number-list">' + state.numbers.map(n => {
+    const fb       = state.feedback[n.id];
+    const isActive = state.calling === n.id;
+    const noteVal  = state.noteInputs[n.id] !== undefined ? state.noteInputs[n.id] : (fb && fb.note ? fb.note : '');
+
+    const callBtn = isActive
+      ? '<button class="call-btn end-call" onclick="endCall(\'' + n.id + '\')">' + EN + ' End Call</button>'
+      : '<button class="call-btn" onclick="handleCall(\'' + n.id + '\')">' + PH + ' Call</button>';
+
+    const outBtns = ['Wrong Number','Not in Service','No Good'].map(o =>
+      '<button class="fb-opt ' + OC[o] + (fb && fb.outcome === o ? ' selected' : '') + '" onclick="setOutcome(\'' + n.id + '\',\'' + o + '\')">' + o + '</button>'
+    ).join('');
+
+    const pillTxt = (fb && (fb.outcome || (fb.note && fb.note.trim())))
+      ? '<strong>' + esc(n.formatted) + '</strong>' + (fb.outcome ? ' \u2014 ' + esc(fb.outcome) : '') + (fb.note && fb.note.trim() ? ' \u00a0\u00b7\u00a0 ' + esc(fb.note.trim()) : '')
+      : '';
+
+    return '<div class="num-card' + (isActive ? ' is-calling' : '') + '">' +
+      '<div class="num-row">' +
+        '<div class="num-dot ' + n.status + '"></div>' +
+        '<span class="num-display">' + esc(n.formatted) + '</span>' +
+        '<span class="num-badge ' + n.status + '">' + BL[n.status] + '</span>' +
+        '<div class="num-actions">' +
+          '<button class="copy-num-btn" onclick="copyNumber(\'' + esc(n.formatted) + '\')" title="Copy">' + CP + '</button>' +
+          '<a class="wa-btn" href="https://wa.me/1' + n.core + '" target="_blank" title="WhatsApp">' + WA + '</a>' +
+          callBtn +
+        '</div>' +
+      '</div>' +
+      (isActive ? '<div class="call-status-line">Call in progress \u2014 press End Call when done</div>' : '') +
+      '<div class="feedback-area">' +
+        '<div class="fb-row"><span class="fb-label">Outcome</span>' + outBtns +
+          '<button class="fb-opt" onclick="clearFeedback(\'' + n.id + '\')" style="margin-left:auto;color:var(--text3)">Reset</button>' +
+        '</div>' +
+        '<div class="notes-row">' +
+          '<input class="notes-input" id="noteInput_' + n.id + '" type="text" placeholder="Add notes\u2026" value="' + esc(noteVal) + '" oninput="setNoteInput(\'' + n.id + '\',this.value)" onkeydown="if(event.key===\'Enter\')saveNote(\'' + n.id + '\')">' +
+          '<button class="notes-save" id="saveBtn_' + n.id + '" onclick="saveNote(\'' + n.id + '\')">Save</button>' +
+        '</div>' +
+        '<div class="outcome-pill" id="pill_' + n.id + '"' + (pillTxt ? '' : ' style="display:none"') + '>' + pillTxt + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('') + '</div>';
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+let toastTimer;
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastDot').className = 'toast-dot ' + (color || 'green');
+  clearTimeout(toastTimer); t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'rc-call-end-ot' && state.calling) endCall(state.calling);
+});
+
+render();
+</script>
+</body>
+</html>
